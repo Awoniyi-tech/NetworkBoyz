@@ -1,12 +1,29 @@
-# NetworkBoyz
+# NetworkBoyz: Enterprise Zero-Touch Network Automation
 
-NetworkBoyz is a network automation project designed for Zero-Touch Provisioning (ZTP). It uses Python scripts and the GNS3 API to automatically generate and build a full network topology (including routers, switches, edge routers, and ISPs), create dynamic links between devices, and map console ports, entirely without manual drag-and-drop.
+NetworkBoyz is a production-grade, end-to-end network automation platform designed for modern enterprise networks. It leverages Python and the GNS3 API for complete Zero-Touch Provisioning (ZTP), eliminating the need for manual topology construction and configuration. 
 
-## Features
-- **Dynamic Topology Building:** Automatically creates L2 and L3 devices in GNS3.
-- **Link Automation:** Connects specific adapters/ports programmatically.
-- **Console Mapping:** Automatically starts nodes and maps their console ports for easy access.
+This project simulates a full-scale corporate network infrastructure, allowing network engineers to automatically deploy, configure, and monitor a robust topology featuring core routers, distribution switches, edge appliances, and ISP gateways.
 
-## Setup
-Ensure the GNS3 server is running on `localhost:3080`.
-Run `python scripts/build_topology.py` to auto-build the Zero-Touch-Core project.
+## 🚀 Key Features
+
+- **Automated Topology Generation (ZTP):** Interacts directly with the GNS3 backend to dynamically provision L2 and L3 devices, draw connections, and start nodes without a single drag-and-drop action.
+- **Advanced Enterprise Routing:** Automatically pushes complex configurations to devices including **OSPF** for internal routing and **BGP** for external ISP peering.
+- **Security & Traffic Filtering:** Implements robust access control lists (ACLs) and traffic filtering to secure edge routers and internal boundaries.
+- **Centralized Monitoring Dashboard:** Provides a unified dashboard for network engineers to proactively monitor network health, track link status, and observe real-time telemetry across the entire infrastructure.
+- **Self-Healing & Validation:** Scripts included to automatically validate configurations, test connectivity (Telnet/SSH), and trigger alerts for self-healing operations.
+
+## 🛠️ Technology Stack
+- **Languages & Frameworks:** Python, Jinja2 (Templating)
+- **Networking APIs:** GNS3 API, Netmiko
+- **Protocols Supported:** OSPF, BGP, Telnet, SSH
+
+## ⚙️ Quick Start
+
+Ensure the GNS3 server is running on `localhost:3080`, then run the topology builder:
+```bash
+python scripts/build_topology.py
+```
+After the infrastructure spins up, execute the deployment script to push all enterprise configurations and launch the monitoring dashboard.
+
+---
+*Built to demonstrate scalable network automation, robust routing, and proactive monitoring for enterprise environments.*
