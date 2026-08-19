@@ -1,0 +1,103 @@
+hostname {{ router.hostname }}
+!
+no ip domain lookup
+ip multicast-routing
+!
+{% if global_cfg.security %}
+key chain ISIS-KEY
+ key 1
+  key-string {{ global_cfg.security.isis_password }}
+!
+{% endif %}
+{% if router.loopback %}
+interface Loopback0
+ ip address {{ router.loopback }} 255.255.255.255
+ {% if not router.no_isis %}
+ ip router isis CORE
+ ip pim sparse-mode
+ {% if global_cfg.security %}
+ isis authentication mode md5
+ isis authentication key-chain ISIS-KEY
+ {% endif %}
+ {% endif %}
+!
+{% endif %}
+{% for intf in router.interfaces %}
+interface {{ intf.name }}
+ description {{ intf.description }}
+ ip address {{ intf.ip }}
+ {% if not intf.no_isis and not router.no_isis %}
+ ip router isis CORE
+ ip pim sparse-mode
+ {% if global_cfg.security %}
+ isis authentication mode md5
+ isis authentication key-chain ISIS-KEY
+ {% endif %}
+ {% endif %}
+ no shutdown
+!
+{% endfor %}
+!
+{% if router.isis_sys_id and not router.no_isis %}
+router isis CORE
+ net {{ global_cfg.isis_area }}.{{ router.isis_sys_id }}.00
+ is-type level-2-only
+ metric-style wide
+ {% if global_cfg.security %}
+ authentication mode md5
+ authentication key-chain ISIS-KEY
+ {% endif %}
+!
+ip pim rp-address {{ global_cfg.pim_rp }}
+!
+{% endif %}
+{% if router.bgp %}
+router bgp {{ router.bgp.asn }}
+ bgp log-neighbor-changes
+ {% for nbr in router.bgp.neighbors %}
+ neighbor {{ nbr.ip }} remote-as {{ nbr.remote_as }}
+ {% if global_cfg.security %}
+ neighbor {{ nbr.ip }} password {{ global_cfg.security.bgp_password }}
+ {% endif %}
+ {% if nbr.update_source %}
+ neighbor {{ nbr.ip }} update-source {{ nbr.update_source }}
+ {% endif %}
+ {% endfor %}
+ !
+ address-family ipv4
+ {% for net in router.bgp.networks %}
+  network {{ net }}
+ {% endfor %}
+ {% for nbr in router.bgp.neighbors %}
+  neighbor {{ nbr.ip }} activate
+ {% endfor %}
+ exit-address-family
+!
+{% endif %}
+{% if global_cfg.security %}
+access-list 10 permit {{ global_cfg.security.mgmt_subnet }}
+access-list 10 deny any
+!
+line vty 0 4
+ access-class 10 in
+ transport input telnet ssh
+!
+{% endif %}
+{% if wireless_profiles %}
+! --- WLAN Infrastructure Intent ---
+aaa new-model
+{% for profile in wireless_profiles %}
+aaa group server radius RADIUS_{{ profile.ssid | replace('-', '_') }}
+ server-private {{ profile.radius_server }} key {{ profile.radius_secret }}
+!
+aaa authentication dot1x default group RADIUS_{{ profile.ssid | replace('-', '_') }}
+!
+dot11 ssid {{ profile.ssid }}
+ vlan {{ profile.vlan }}
+ authentication open eap eap_methods
+ authentication network-eap eap_methods
+ authentication key-management {{ profile.security_type }}
+!
+{% endfor %}
+{% endif %}
+end
